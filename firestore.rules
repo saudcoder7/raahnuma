@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Users may read only their own data under users/{uid}.
+    // Direct client writes to chunks, quizzes, attempts, and backend-managed records are denied.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+
+      match /courses/{courseId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+
+        match /chunks/{chunkId} {
+          allow read: if isOwner(uid);
+          allow write: if false;
+        }
+
+        match /chats/{chatId} {
+          allow read: if isOwner(uid);
+          allow write: if false;
+
+          match /messages/{messageId} {
+            allow read: if isOwner(uid);
+            allow write: if false;
+          }
+        }
+
+        // Quiz answer keys and explanations are stored server-side only.
+        match /quizzes/{quizId} {
+          allow read, write: if false;
+        }
+
+        match /quizAttempts/{attemptId} {
+          allow read: if isOwner(uid);
+          allow write: if false;
+        }
+
+        match /plans/{planId} {
+          allow read: if isOwner(uid);
+          allow write: if false;
+        }
+
+        match /savedAnswers/{answerId} {
+          allow read: if isOwner(uid);
+          allow write: if false;
+        }
+      }
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

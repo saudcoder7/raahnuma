@@ -1,0 +1,74 @@
+{
+  "course": {
+    "file_name": "cs201_sample.pdf",
+    "page_count": 6,
+    "chapters": [
+      {
+        "id": "ch-1",
+        "title": "Chapter 1: Binary Search and Complexity",
+        "start_page": 1,
+        "end_page": 3,
+        "method": "heading_pattern"
+      },
+      {
+        "id": "ch-2",
+        "title": "Chapter 2: Hash Tables",
+        "start_page": 4,
+        "end_page": 6,
+        "method": "heading_pattern"
+      }
+    ],
+    "chunks": [
+      {
+        "id": "ch-1-chunk-0",
+        "chapter_id": "ch-1",
+        "chapter_title": "Chapter 1: Binary Search and Complexity",
+        "file_name": "cs201_sample.pdf",
+        "pages": [1, 2],
+        "chunk_index": 0,
+        "text": "Binary search operates on a sorted array by repeatedly dividing the search interval in half. Its worst-case time complexity is O(log n).",
+        "embedding": [1.0, 0.0, 0.0, 0.0]
+      },
+      {
+        "id": "ch-1-chunk-1",
+        "chapter_id": "ch-1",
+        "chapter_title": "Chapter 1: Binary Search and Complexity",
+        "file_name": "cs201_sample.pdf",
+        "pages": [3],
+        "chunk_index": 1,
+        "text": "Linear search checks each element sequentially and requires O(n) time in the worst case.",
+        "embedding": [0.8, 0.2, 0.0, 0.0]
+      },
+      {
+        "id": "ch-2-chunk-2",
+        "chapter_id": "ch-2",
+        "chapter_title": "Chapter 2: Hash Tables",
+        "file_name": "cs201_sample.pdf",
+        "pages": [4, 5],
+        "chunk_index": 2,
+        "text": "A hash table maps keys to array indices using a hash function. Average lookup time is O(1) when collisions are handled with chaining.",
+        "embedding": [0.0, 0.0, 1.0, 0.0]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "question": "What is the worst-case time complexity of binary search?",
+      "expected_pages": [1, 2],
+      "out_of_scope": false
+    },
+    {
+      "id": "q2",
+      "question": "How do hash tables achieve O(1) average lookup?",
+      "expected_pages": [4, 5],
+      "out_of_scope": false
+    },
+    {
+      "id": "q3",
+      "question": "What is the capital of Mars according to this course?",
+      "expected_pages": [],
+      "out_of_scope": true
+    }
+  ]
+}
