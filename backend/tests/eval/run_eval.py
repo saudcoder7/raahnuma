@@ -64,7 +64,9 @@ class _OfflineEvalClient:
 
         # Function-calling orchestrator simulation
         last_content = contents[-1]
-        if getattr(last_content, "role", "") == "user":
+        last_parts = getattr(last_content, "parts", None) or []
+        has_fn_response = any(getattr(p, "function_response", None) is not None for p in last_parts)
+        if getattr(last_content, "role", "") == "user" and not has_fn_response:
             query = last_content.parts[0].text or ""
             self._pending_query = query
             self._awaiting_tool_result = True

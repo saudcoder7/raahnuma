@@ -280,7 +280,7 @@ class AgentOrchestrator:
                     )
                 )
 
-            contents.append(genai_types.Content(role="tool", parts=tool_parts))
+            contents.append(genai_types.Content(role="user", parts=tool_parts))
         else:
             hit_limit = True
 
