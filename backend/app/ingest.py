@@ -1041,6 +1041,13 @@ def _build_embed_config(
     return genai_types.EmbedContentConfig(**kwargs)
 
 
+def _build_genai_client(api_key: str) -> Any:
+    """Create a Gemini client, routing AQ. express keys to Vertex AI."""
+    if api_key.startswith("AQ."):
+        return genai.Client(vertexai=True, api_key=api_key)
+    return genai.Client(api_key=api_key)
+
+
 def _resolve_genai_client(genai_client: Any | None) -> Any:
     if genai_client is not None:
         return genai_client
@@ -1049,7 +1056,7 @@ def _resolve_genai_client(genai_client: Any | None) -> Any:
         raise EmbeddingError(
             "GEMINI_API_KEY is not configured; cannot generate embeddings."
         )
-    return genai.Client(api_key=api_key)
+    return _build_genai_client(api_key)
 
 
 def _embed_single_batch(
@@ -1206,8 +1213,9 @@ def ingest_pdf(
 
         # Lazily create Gemini client only if needed (LLM fallback or embeddings)
         active_client = genai_client
-        if active_client is None and os.getenv("GEMINI_API_KEY", "").strip():
-            active_client = genai.Client(api_key=os.getenv("GEMINI_API_KEY", "").strip())
+        env_api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if active_client is None and env_api_key:
+            active_client = _build_genai_client(env_api_key)
 
         chapters = _detect_chapters(
             doc=doc,

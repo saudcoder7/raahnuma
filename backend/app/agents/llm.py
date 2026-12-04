@@ -40,6 +40,8 @@ def resolve_gemini_client(genai_client: Any | None = None) -> Any:
         raise AgentConfigurationError(
             "GEMINI_API_KEY is not configured; cannot run Gemini agent."
         )
+    if api_key.startswith("AQ."):
+        return genai.Client(vertexai=True, api_key=api_key)
     return genai.Client(api_key=api_key)
 
 
@@ -77,10 +79,26 @@ def call_with_backoff(
         try:
             return fn()
         except Exception as exc:
+            err_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
             if attempt >= max_retries or not is_retryable_gemini_error(exc):
+                logger.error(
+                    "Gemini request failed (attempt %d/%d): %s code=%s detail=%s",
+                    attempt + 1,
+                    max_retries + 1,
+                    type(exc).__name__,
+                    err_code,
+                    str(exc)[:200],
+                )
                 if isinstance(exc, AgentError):
                     raise
                 raise AgentModelError(f"Gemini request failed: {type(exc).__name__}") from exc
+            logger.warning(
+                "Retryable Gemini error (attempt %d/%d): %s code=%s",
+                attempt + 1,
+                max_retries + 1,
+                type(exc).__name__,
+                err_code,
+            )
             delay = min(16.0, base_delay * (2**attempt)) + random.uniform(0.0, 0.25)
             if deadline is not None:
                 remaining = deadline - time.monotonic()

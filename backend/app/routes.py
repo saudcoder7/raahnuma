@@ -389,6 +389,7 @@ def chat_with_course(
     except AgentConfigurationError as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     except (AgentModelError, AgentError) as exc:
+        logger.error("Chat agent failed for course_id=%s: %s: %s", course_id, type(exc).__name__, exc)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="The AI model is temporarily unavailable. Please try again.",
